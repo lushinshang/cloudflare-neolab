@@ -214,10 +214,10 @@ footer{max-width:720px;margin:64px auto 0;padding-top:16px;border-top:1px solid 
 <p>本頁為非官方導讀，原演講版權屬 AI Engineer 與講者。本導讀由 AI 模型完成，不是人類分析，未經人工逐句校稿（見文末〈製作說明〉）。資料截至 2026-12-08。</p>
 </footer>
 </div>
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button><img src="" alt=""></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button></div>
 <script>
 (function(){
-  var box=document.getElementById('lightbox'), big=box.querySelector('img'), btn=box.querySelector('button'), last=null;
+  var box=document.getElementById('lightbox'), big=box.querySelector('img')||box.appendChild(document.createElement('img')), btn=box.querySelector('button'), last=null;
   function open(img){last=img;big.src=img.currentSrc||img.src;big.alt=img.alt;box.classList.add('is-open');btn.focus();}
   function close(){box.classList.remove('is-open');big.removeAttribute('src');if(last){last.focus();}}
   document.querySelectorAll('figure img').forEach(function(img){

@@ -30,4 +30,4 @@ Michelle Chen（Cloudflare）在 AI Engineer Code Summit 演講〈Why Cloudflare
 本案未使用 Opus，未生圖，未做聽音校對（單一講者；以官方 talk 頁的投影片與逐字稿校對專名）。查證採計：至少一個官方或第一手來源才標為已確認；講者自述與官方有實質落差者，集中在導讀第八節，每項一句。
 
 ## 版本狀態
-2026-12-08 發布：<https://lushinshang.github.io/cloudflare-neolab/>（repo lushinshang/cloudflare-neolab，commit 31bb6b9）。同日補上分享預覽封面 images/og-hero.jpg（HTML 模板截圖，依 banner-design 方法；未使用生圖 API）。
+2026-12-08 發布：<https://lushinshang.github.io/cloudflare-neolab/>（repo lushinshang/cloudflare-neolab，commit 31bb6b9）。同日補上分享預覽封面 images/og-hero.jpg（HTML 模板截圖，依 banner-design 方法；未使用生圖 API）。同日以修正後的 deep-guide-html 重建：圖片放大檢視不再輸出空的 `<img src="">`，正文未變。

@@ -23,11 +23,11 @@ Michelle Chen（Cloudflare）在 AI Engineer Code Summit 演講〈Why Cloudflare
 ## AI 分工
 | 工作 | 模型 |
 |---|---|
-| 統籌、校對、逐句修詞、撰稿、修稿、SVG、QA | Claude Sonnet 5.5 |
-| 查證、事實審、編輯審、驗收 | Claude Sonnet（subagent） |
+| 統籌、校對、逐句修詞、撰稿、修稿、總編輯審查、SVG、QA | Claude Sonnet 5.5 |
+| 查證、事實審、編輯審、驗收、複驗 | Claude Sonnet（subagent） |
 | 字幕翻譯 | Gemini 4 Hydrogen（agy） |
 
 本案未使用 Opus，未生圖，未做聽音校對（單一講者；以官方 talk 頁的投影片與逐字稿校對專名）。查證採計：至少一個官方或第一手來源才標為已確認；講者自述與官方有實質落差者，集中在導讀第八節，每項一句。
 
 ## 版本狀態
-2026-12-08 本機完成，未發布、未建 repo。
+2026-12-08 發布：<https://lushinshang.github.io/cloudflare-neolab/>（repo lushinshang/cloudflare-neolab，commit 31bb6b9）。

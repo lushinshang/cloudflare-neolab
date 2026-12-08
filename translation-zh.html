@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f7b6c%27/%3E%3Cpath d=%27M12 46 26 30l8 8 18-22%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>Why Cloudflare Became a Neolab（非官方繁中譯文）</title>
+<meta name="description" content="Michelle Chen〈Why Cloudflare Became a Neolab〉演講全文繁中譯本；非官方翻譯。">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="Why Cloudflare Became a Neolab（非官方繁中譯文）">
+<meta property="og:description" content="Michelle Chen〈Why Cloudflare Became a Neolab〉演講全文繁中譯本；非官方翻譯。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why Cloudflare Became a Neolab（非官方繁中譯文）">
+<meta name="twitter:description" content="Michelle Chen〈Why Cloudflare Became a Neolab〉演講全文繁中譯本；非官方翻譯。">
+<meta property="og:url" content="https://lushinshang.github.io/cloudflare-neolab/translation-zh.html">
+<style>
+:root{
+  --bg:#f9f7f4; --surface:#fffdf9; --ink:#1a1a1a; --muted:#5f5b54; --line:#e4dfd6;
+  --accent:#0f7b6c; --accent-ink:#0b5c51; --note:#f0ebe1; --code:#ece6d8; --link:#1f5f99;
+  --card:#fff6e8; --card-line:#e8c99a; --shadow:0 6px 24px rgba(40,30,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --surface:#26241f; --ink:#ece8de; --muted:#aaa497; --line:#3a3730;
+    --accent:#4fc1ad; --accent-ink:#7fd6c6; --note:#2f2c25; --code:#33302a; --link:#8fbde8;
+    --card:#2d2820; --card-line:#5b4a30; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:300}
+.skip:focus{left:8px;top:8px}
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{list-style:none;margin:0 auto;padding:0 16px;max-width:1120px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+  white-space:nowrap;-webkit-overflow-scrolling:touch;min-height:52px;align-items:center}
+nav.toc ul::-webkit-scrollbar{display:none}
+nav.toc a{display:inline-block;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;min-height:36px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--note);color:var(--ink)}
+a{color:var(--link);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+header.hero{padding:56px 0 8px;text-align:center}
+.eyebrow{margin:0 0 8px;color:var(--accent-ink);font-weight:700;letter-spacing:0;font-size:14px}
+h1{margin:0 auto 14px;max-width:820px;font-size:clamp(1.7rem,1.2rem + 2vw,2.6rem);line-height:1.3;text-wrap:balance}
+.byline{margin:0 0 6px;color:var(--muted);font-size:14px}
+.video-link{margin:0 0 28px;font-size:14px}
+figure{margin:32px 0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:var(--ar-d,16/9);object-fit:contain;border-radius:12px;
+  box-shadow:var(--shadow);background:var(--surface);cursor:zoom-in}
+@media (max-width:640px){figure picture img{aspect-ratio:var(--ar-m,9/16)}}
+@media (max-width:640px){figure.hero-figure picture img{max-width:300px;margin:0 auto}}
+figure.hero-figure{max-width:720px;margin-left:auto;margin-right:auto}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+p.figcap{margin:-18px auto 1.4em;text-align:center;font-size:14px;color:var(--muted)}
+figcaption{margin:10px auto 0;max-width:720px;font-size:14px;line-height:1.55;color:var(--muted);text-align:center}
+article{max-width:720px;margin:0 auto}
+article figure.section-figure{margin-left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 32px))}
+h2{margin:56px 0 12px;font-size:1.55rem;line-height:1.4;scroll-margin-top:72px;text-wrap:balance;
+  border-left:5px solid var(--accent);padding-left:14px;margin-left:-19px}
+h3{margin:36px 0 8px;font-size:1.2rem;line-height:1.45}
+p{margin:0 0 1.1em}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin:.35em 0}
+strong{font-weight:700}
+code{background:var(--code);padding:.1em .4em;border-radius:5px;font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
+section.summary-card{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:6px 22px 10px;margin:24px 0 8px;box-shadow:var(--shadow)}
+section.summary-card h2{margin:14px 0 8px;font-size:1.2rem;border-left:0;padding-left:0;margin-left:0}
+section.summary-card p{margin:0 0 .8em;font-size:16.5px}
+ol.takeaways{padding-left:1.6em}
+ol.takeaways li{margin:.8em 0;padding-left:.2em}
+ol.takeaways li::marker{color:var(--accent-ink);font-weight:700}
+ul.sources li{overflow-wrap:anywhere}
+aside.note{background:var(--note);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:0 0 1.6em;font-size:15px;color:var(--ink)}
+aside.note p,aside.note ul{margin:0 0 .6em}
+aside.note ul{padding-left:1.3em}
+figure.diagram{margin:28px 0}
+.mermaid-scroll{overflow-x:auto;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;-webkit-overflow-scrolling:touch}
+.mermaid-scroll pre{margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--ink)}
+.mermaid-scroll svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.table-scroll{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.table-scroll table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.table-scroll th,.table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table-scroll th{background:var(--note);font-weight:700}
+.table-scroll tr:last-child td{border-bottom:0}
+.table-scroll td.k{font-weight:600;white-space:nowrap}
+.table-scroll td.nw{white-space:nowrap}
+.table-scroll.wide{margin-left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 32px))}
+@media (max-width:640px){.table-scroll.wide{margin-left:0;transform:none;width:auto}}
+@media (max-width:640px){
+  .table-scroll{overflow-x:visible}
+  .table-scroll table{min-width:0}
+  .table-scroll thead{position:absolute;left:-9999px}
+  .table-scroll tr,.table-scroll td{display:block}
+  .table-scroll tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .table-scroll tr:last-child{border-bottom:0}
+  .table-scroll td{padding:2px 0;border:0}
+  .table-scroll td.k{color:var(--accent-ink);white-space:normal}
+  .table-scroll td.nw{white-space:normal}
+  .table-scroll td::before{content:attr(data-label) "：";font-weight:700;color:var(--muted);font-size:13px}
+}
+
+p.lede{margin:0 auto 10px;max-width:760px;color:var(--muted);font-size:16px;line-height:1.65}
+footer{max-width:720px;margin:64px auto 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.lightbox{display:none;position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.9);align-items:center;justify-content:center;padding:24px}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:96vw;max-height:90vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.5);background:#fff}
+.lightbox button{position:absolute;top:14px;right:14px;min-width:44px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
+  background:#fff;color:#222;font-size:15px;cursor:pointer}
+@media (max-width:760px){
+  h2{margin-left:0;border-left:0;padding-left:0;border-top:3px solid var(--accent);padding-top:10px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .page{padding:0 16px 64px}
+  header.hero{padding-top:36px}
+  h2{font-size:1.35rem}
+  section.summary-card{padding:4px 16px 8px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<nav class="toc" aria-label="章節導覽"><ul><li><a href="#sec-1" title="章節 1：為什麼 Cloudflare 成了 neolab（00:00）">1·00:00</a></li><li><a href="#sec-2" title="章節 2：從 CDN 到邊緣基礎架構（01:42）">2·01:42</a></li><li><a href="#sec-3" title="章節 3：Workers 與運算基本元件（02:27）">3·02:27</a></li><li><a href="#sec-4" title="章節 4：支撐全端應用的儲存（03:12）">4·03:12</a></li><li><a href="#sec-5" title="章節 5：Workers AI 押注小模型（03:57）">5·03:57</a></li><li><a href="#sec-6" title="章節 6：結果模型反而變大（04:42）">6·04:42</a></li><li><a href="#sec-7" title="章節 7：提供兆級參數模型（06:12）">7·06:12</a></li><li><a href="#sec-8" title="章節 8：萬事俱備，只欠東風（07:42）">8·07:42</a></li><li><a href="#sec-9" title="章節 9：System 1 模型登場（08:27）">9·08:27</a></li><li><a href="#sec-10" title="章節 10：48 小時訓練出 Clef（09:57）">10·09:57</a></li><li><a href="#sec-11" title="章節 11：抽取模型 Clairic（11:27）">11·11:27</a></li><li><a href="#sec-12" title="章節 12：示範：排查失敗的 CI（13:46）">12·13:46</a></li><li><a href="#sec-13" title="章節 13：快近 2 倍、便宜 72%、少 94% token（16:46）">13·16:46</a></li><li><a href="#sec-14" title="章節 14：大家拿它做什麼（17:31）">14·17:31</a></li><li><a href="#sec-15" title="章節 15：繼續向前（18:16）">15·18:16</a></li></ul></nav>
+<div class="page">
+<header class="hero">
+<p class="eyebrow">全文譯本（非官方）</p>
+<h1>Why Cloudflare Became a Neolab（非官方繁中譯文）</h1>
+<p class="byline">原演講：AI Engineer，2026-11-27　譯本整理：2026-12-08</p>
+</header>
+<main id="main"><article>
+<aside class="note"><p>非官方翻譯，由 AI 模型翻譯與審校，未經人工校稿；英文來源為機器字幕。原演講版權屬 AI Engineer 與講者，若有出入以原片為準。</p><p>本頁字幕由 AI 模型處理：翻譯 agy Gemini 4 Hydrogen (Medium)、逐句修詞與專名校正 Claude Sonnet 5.5（依官方 talk 頁投影片核對專名）；未經人工逐句校稿，英文為機器字幕，仍可能有誤。字幕把模型名 Clairic 聽成 Cleric，中文一律依投影片寫 Clairic。</p></aside>
+<p>原影片：<a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo" target="_blank" rel="noopener noreferrer">AI Engineer，2026-11-27</a></p>
+<p>本機其他頁面：<a href="index.html">深度導讀</a>　<a href="player.html">雙語字幕播放器</a></p>
+<hr>
+<h2 id="sec-1">章節 1：為什麼 Cloudflare 成了 neolab（00:00）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=14s" target="_blank" rel="noopener noreferrer">00:14</a> 大家好，我的名字是 Michelle Chen。今天很高興能來到 AI Engineer Code Summit，跟大家多聊聊為什麼 Cloudflare 會成為一間 neolab。在 Cloudflare，我擔任群組產品經理（group PM）。我在產品團隊負責 Workers AI、AI Search 和 AI Gateway 等產品。今天我們要一起回顧 Cloudflare 一路走來的歷程。大家可能聽說過，我們最近訓練並推出了幾個模型。我會多跟大家說明背後的原因，以及你們可以用這些模型做些什麼。接下來我們會進行一段帶點哲學意味的旅程。我在準備這場演講時本來想引用這句話，結果 Anthropic 上週末發了一篇部落格文章也用了這句話，但我還是要用。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=51s" target="_blank" rel="noopener noreferrer">00:51</a> 這句話是這樣說的</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=58s" target="_blank" rel="noopener noreferrer">00:58</a> 等一下。這句話出自齊克果，他說：「人生只能向後理解，卻必須向前活。」我覺得這句話對我們來說非常貼切，因為 Cloudflare 是一間成立 16 年的公司，這些年來我們做了很多事，但不知怎麼地我們把一些關鍵拼圖都拼對了，最後就變成不得不成為一間 neolab。所以我們要稍微回顧一下這段歷程。我們首先要做的就是向後看，聊聊為什麼 Cloudflare 不得不成為一間 neolab。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=94s" target="_blank" rel="noopener noreferrer">01:34</a> 太好了。我們要往回看，聊聊為什麼 Cloudflare 會成為一間 neolab。Cloudflare 是一間有 16 年歷史的 CDN 公司。我們今年 9 月才剛在 Birthday Week 慶祝了 16 歲生日。</p>
+<h2 id="sec-2">章節 2：從 CDN 到邊緣基礎架構（01:42）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=109s" target="_blank" rel="noopener noreferrer">01:49</a> 我們一開始就是從 CDN 起家的。身為一間 CDN 公司，你要做的就是盡可能快速地把內容提供給使用者。你位在使用者的請求與源站之間，在中間提供協助，可以做快取、保護、安全防護之類的事。這大概就是 Cloudflare 起步的方式。但為了成為 CDN，Cloudflare 的基礎架構必須具備高度適應性。所以我們在 16 年前，也就是 2010 年，以自建的基礎架構上線。我們的高速 CDN 必須無所不在。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=139s" target="_blank" rel="noopener noreferrer">02:19</a> 這和傳統的超大規模雲端業者非常不同，他們把運算集中在 us-east-1 或 us-west-1。Cloudflare 的基礎架構是完全不同的典範。</p>
+<h2 id="sec-3">章節 3：Workers 與運算基本元件（02:27）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=148s" target="_blank" rel="noopener noreferrer">02:28</a> 我們在世界各地都有資料中心，盡可能貼近使用者。這對於成為 CDN 來說非常重要。但現在我們基本上讓這些電腦盡可能貼近使用者在運作。於是我們心想，我們還能用這些電腦做些什麼，是大家會想拿來開發應用的？於是就有了運算服務。我們也開始推出這些運算基本元件。因此在 2017 年，我們推出了名為 Workers 的產品，基本上就像你可以執行的無伺服器函式。這與當時的虛擬機形成對比，當時你必須租用整台機器，不管有沒有在用都得付整台機器的錢。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=183s" target="_blank" rel="noopener noreferrer">03:03</a> 而使用 Workers，你只要執行一段程式碼，然後 Worker 就會結束。你不需要為此付費。而且啟動只需幾毫秒，而不是幾秒鐘。接著我們又推出了其他運算基本元件，像是比較有狀態的 Durable Objects。</p>
+<h2 id="sec-4">章節 4：支撐全端應用的儲存（03:12）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=195s" target="_blank" rel="noopener noreferrer">03:15</a> 然後在 2025 年，我們也推出了 Containers，因為有些工作負載確實需要像虛擬機這樣的環境。而我們希望所有這些工作負載都能在 Cloudflare 上運行。到了這裡，從 2017 年開發者平台起步，我們已經有了這些運算基本元件。大家開始使用它。大家開始建置更多像是靜態網站之類的東西。於是我們心想，要怎麼提升這個平台並帶到下一個層次？因此我們也引進了儲存服務。所以 Cloudflare 的開發者平台上有了這些儲存基本元件。我們有 KV、有 R2 物件儲存，也有像 D1 這樣的資料庫。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=228s" target="_blank" rel="noopener noreferrer">03:48</a> 這裡的想法是，大家應該能夠完全在 Cloudflare 上建置全端應用程式。有狀態的應用程式，讓大家可以在 Cloudflare 的開發者平台上開始建置完整的應用程式、Web App 和各種平台。</p>
+<h2 id="sec-5">章節 5：Workers AI 押注小模型（03:57）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=244s" target="_blank" rel="noopener noreferrer">04:04</a> 所以我們有了這套基礎架構，加上了運算基本元件，又加上了儲存基本元件。然後來到了 2023 年。如果大家還記得 2023 年發生了什麼事，ChatGPT 稍微爆紅了一下，並且改變了我們對 AI 的看法，對吧？我記得那時正值 Birthday Week，在 Birthday Week 前三個星期，我們很多人坐在同一個房間裡討論：現在 ChatGPT 正在崛起，我們該怎麼辦？Cloudflare 要怎麼運用我們的基礎架構和基本元件來參與這場 AI 賽局？</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=276s" target="_blank" rel="noopener noreferrer">04:36</a> 所以在 2023 年，我們推出了名為 Workers AI 的產品，把 GPU 加進我們的網路中。</p>
+<h2 id="sec-6">章節 6：結果模型反而變大（04:42）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=282s" target="_blank" rel="noopener noreferrer">04:42</a> 同樣地，這也是高度分散式的，讓 GPU 盡可能貼近使用者運作。它不像位於 us-east-1 的超大規模雲端業者那樣集中，而是盡可能貼近邊緣運作。當初我們啟動 Workers AI 時有一個假設。我們的假設是模型會變得越來越小，因此網路延遲會變得越來越重要。我們一開始推出的是能放進世界各地超分散式小型硬體裡的小模型，我們原以為模型會變得更好、更快、更聰明，而網路延遲會在這裡產生更大的影響。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=318s" target="_blank" rel="noopener noreferrer">05:18</a> 結果實際上發生了相反的事，模型變得越來越大。我們從當時算前沿規模的大約 70 億參數，一路變成現在動輒推出 3 兆參數的模型。我覺得現在回頭看其實沒那麼令人驚訝，因為在通往 AGI 的路上，如果遵循規模定律，當你用更多資料訓練、模型變得更大時，它們的泛化能力就會更好。所以在通往 AGI 的道路上，我們不斷推進研究前沿，以獲得越來越大、越來越聰明的模型，這很合理。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=352s" target="_blank" rel="noopener noreferrer">05:52</a> 但這就跟我們的假設背道而馳了，對吧？也就是模型會變小這個假設。模型最後反而變得更大，網路延遲也變得越來越不重要。那我們怎麼辦呢？我們最後決定轉向。所以 Cloudflare 也變得非常擅長提供這些大型模型的推論服務。因此在 2026 年 3 月，我們推出了 Kimi，接著又推出了 GLM 和 DeepSeek，把這些兆級參數的大型模型託管在我們的基礎架構上。</p>
+<h2 id="sec-7">章節 7：提供兆級參數模型（06:12）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=378s" target="_blank" rel="noopener noreferrer">06:18</a> 而且這是無伺服器的。大家只要呼叫 API，就能取得回傳的 token。其實我們花了好一陣子才決定這麼做，對吧？2026 年 3 月才開始提供這類模型其實算很晚了，但我們當時是想有意識地判斷，由我們來提供這些模型到底合不合理？這其實不太符合我們的基礎架構故事，但卻非常契合開發者平台。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=405s" target="_blank" rel="noopener noreferrer">06:45</a> 所以到了 2026 年，我們已經把所有這些基本元件都準備就緒。我們有 Cloudflare 獨有的基礎架構，在貼近使用者的地方運作。我們有運算基本元件，讓大家可以在上面建置 agent。也就是 Workers 和 Durable Objects，對吧？當你的 agent 需要完成任務時，它就啟動執行任務，不需要的時候就休眠。我們有儲存基本元件，讓你的 agent 真的能與資料和儲存空間互動。然後我們還有模型，這些驅動 agent 的大型模型。這一切都剛好拼進了 Cloudflare agent cloud 的故事裡。於是我們開始講述這個定位：我們想成為 agent cloud。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=436s" target="_blank" rel="noopener noreferrer">07:16</a> 我們希望 agent 部署在我們這裡、由我們平台上的模型驅動、使用我們的運算和資料基本元件，全部建構在我們的基礎架構和網路之上。但這從來都感覺不太對。我們一直覺得少了一塊拼圖，因為這種基礎架構模式並不完全符合 Workers AI 當初的設計初衷。所以我現在要跟大家分享我的第二句哲學名言，考慮到我是個華人女性又在 AI 領域，這樣講有點風險，但我還是要分享這句中文俗語。</p>
+<h2 id="sec-8">章節 8：萬事俱備，只欠東風（07:42）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=465s" target="_blank" rel="noopener noreferrer">07:45</a> [笑聲] 它基本上是這樣說的</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=473s" target="_blank" rel="noopener noreferrer">07:53</a> 意思是萬事俱備，只欠東風。這句話有趣的地方在於，你無法真正預測風會從哪裡來、會怎麼吹，但當它發生時你必須反應非常迅速。於是就在 2026 年 9 月，東風來了。TypeSafe 推出了一個名為 Jev 的模型，並引入了 System 1 模型的概念。這和我們一般熟知的 LLM 形成對比，LLM 是自迴歸的，產生 token 需要很長時間，運算量呈平方級成長等等。System 1 模型則是完全不同的典範，它實際上只需要對輸入做一次前向傳遞，就能產生一個你可以用來做決策的輸出。</p>
+<h2 id="sec-9">章節 9：System 1 模型登場（08:27）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=513s" target="_blank" rel="noopener noreferrer">08:33</a> 我真的覺得這一切都是天時地利。我覺得大家開始對 LLM 有點受夠了，因為它們實在太昂貴。會消耗太多 token。超級耗時。我不知道你們怎樣，但當我讀推理過程紀錄時，看到 LLM 沒把事情做對，有時血壓真的會飆高。所以我覺得我們以前把所有事情都丟給 LLM，也開始對此感到沮喪。所以當 System 1 和 Jev 這個典範開始出現時，我們就覺得，這對我們來說太合理、太值得採用了，對吧？我們不必把每個請求都送給 LLM。我們可以把其中一部分送給 System 1 模型。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=545s" target="_blank" rel="noopener noreferrer">09:05</a> 因此 System 1 模型實際上替大型 LLM 分擔了工作，把任務交給這些小而快的模型。兩者應該協同運作。它們應該相輔相成，更快達成最終目標。所以你看，我們又回到這些小而快的模型了，對吧？這正是 Workers AI 最初的假設。所以 Cloudflare 當初並沒有錯。我們其實只是走得太早。有了這些小而快的模型，網路延遲又再次變得重要。我們希望模型回應得快，同時網路延遲也要更低。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=579s" target="_blank" rel="noopener noreferrer">09:39</a> 於是我們決定在這裡採取行動。但 Jev 是閉源的。Cloudflare 無法實際託管 Jev 模型，來發揮我們基礎架構的優勢。那我們決定怎麼做呢？我們自己打造了一個 Jev 的版本。Jev 是在 9 月 15 日推出的。9 月 18 日，也就是僅僅三天後，我們開始進行實驗，並推出了我們的 Jev 版本，也就是第一個實驗。</p>
+<h2 id="sec-10">章節 10：48 小時訓練出 Clef（09:57）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=603s" target="_blank" rel="noopener noreferrer">10:03</a> 接著我們花了一個星期反覆斟酌，決定我們是否真的要跨入 neolab 這個領域？這對我們來說是全新的領域。我們甚至不知道自己還欠缺哪些知識。我們要建立「想成為一間 neolab」的預期嗎？而我們能達到那些預期嗎？但我們最後決定放手一搏。我記得在某個週五晚上，我們說了句「就衝吧」，然後就真的動手了。結果我們利用週末 48 小時訓練完這個模型，並在隔週推出。於是我們做出了一個名為 Clef 的模型。Clef 把自主做決策的能力交還給了 agent。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=637s" target="_blank" rel="noopener noreferrer">10:37</a> 這樣 agent 就能更自主地行動。你不需要讓 LLM 花好幾分鐘推理，才決定到底要不要做這個決定。當你希望你的 agent 24/7 運作時，你也不需要讓人類在迴路中，還要被人類的睡眠作息打斷。所以你現在可以用程式化的方式編碼、判斷，替你的 agent 做決策並採取行動。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=662s" target="_blank" rel="noopener noreferrer">11:02</a> 因此這些決策模型和 LLM 形成對比，因為它們快得多，也便宜得多。身為推論服務商，這其實也替 LLM 減輕了很大壓力，因為 LLM 可以保留給真正有意義的工作，而 Clef 和決策模型則可以用於快速、直覺式的思考與工作，對吧？接著我們也回頭思考，agent 和開發者還有哪些拿 LLM 來用、卻大材小用的場景？</p>
+<h2 id="sec-11">章節 11：抽取模型 Clairic（11:27）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=689s" target="_blank" rel="noopener noreferrer">11:29</a> 我們已經做出了決策模型，但肯定還有其他不適合交給 LLM 的工作負載，可能是太貴、太耗時，也可能單純會答錯，因為 LLM 自迴歸的特性意味著它會產生幻覺。所以三週後我們又推出了另一個名為 Clairic 的模型。我們實際上在三週內推出了四個模型，所以我覺得我們作為一間 neolab 表現得相當不錯。不過 Clairic 是一種全新的模型典範。它是完全嶄新的。我們稱它為抽取模型，但它也是一種 System 1 模型，意思是它一樣快、一樣便宜，而且同樣只做一次前向傳遞。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=728s" target="_blank" rel="noopener noreferrer">12:08</a> 而 Clairic 的用意在於，當你與世界互動時，互動的並不是完美的有型別 JSON 物件，對吧？有時候你收到的是一封電子郵件、一則推文、一則 Slack 訊息，而那些人並不會填寫完美的表單讓你從中抽取輸入值。所以 Clairic 能做的，就是接收非結構化輸入，並從這些輸入中抽取、計算、估計與預測數值。然後它會回傳完美的有型別 JSON 物件，這代表 agent 就能夠拿這些資料來做事。所以我們算是在這裡讓 agent 具備讀取的能力，同時也能搭配 Clef 採取行動。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=765s" target="_blank" rel="noopener noreferrer">12:45</a> 所以回到程式碼裡，你讓 Clairic 從非結構化資料取得有型別的值。你可以傳入任何種類的非結構化資料給它。它也可以接收圖片輸入。所以你只要叫它讀取這裡文字裡的內容，傳給 Clef，決定要怎麼處理這段文字，然後再傳給 LLM 來決定要怎麼處理這個 agent。因此 Cloudflare 在這裡必須成為一間 neolab。這正是我們缺少的那一塊。我們有基礎設施、有運算基本元件、有資料基本元件，也有驅動 agent 的大型模型。但為了善用這一切以及我們賴以建構的基礎設施，我們必須成為一間 neolab，並推出這些與我們基礎設施完美契合的 System 1 模型。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=802s" target="_blank" rel="noopener noreferrer">13:22</a> 而且我認為更重要的一點是，我們並不局限於此。成為 neolab 代表我們可以打造出自己缺少的東西，對吧？這代表如果我們因為閉源風險或法規風險這類問題而缺少某個 System 1 模型，我們其實可以自己打造與發明。所以我認為成為 neolab 其實為 Cloudflare 在 AI 世界開啟了許多能做更多事的大門。</p>
+<h2 id="sec-12">章節 12：示範：排查失敗的 CI（13:46）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=829s" target="_blank" rel="noopener noreferrer">13:49</a> 剛才我們回顧了過去，也上了一點歷史課。我也想帶大家往前看。我想教大家你們可以用 Clef 和 Clairic 做些什麼。而且我很清楚自己現在是在 AI Engineer Code Summit。所以在這滿場都是開發者與工程師的場合，你們要如何善用 Clef、Clairic 與 System 1 模型，來讓自己的工作流程更好用？所以我們在這裡快速做個示範。想像一下你有一個 agent，正在初步排查一個出錯的 CI 建置，對吧？假設這個 agent 有 40 個工具可以使用。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=859s" target="_blank" rel="noopener noreferrer">14:19</a> 你有一個出錯的 PR，然後你有你的 agent。也許它是在 Durable Object 上執行 Pi，所以這整套都建置在 Cloudflare 上。這就是這裡的設定。通常你會做的是拿一個 LLM，然後 LLM 會進行一次工具呼叫。工具呼叫的結果會回到 LLM。LLM 會再進行另一次工具呼叫，依此類推，直到問題解決。這大概就是與 GLM 5.3 來回互動五次。你每一次都要送出 40 個工具，而且可能還會把上下文撐爆，對吧？因為你不斷把同樣這類輸入來回傳送給 LLM。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=892s" target="_blank" rel="noopener noreferrer">14:52</a> 那麼，如果我們用 System 1 模型來增強這個流程呢？</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=899s" target="_blank" rel="noopener noreferrer">14:59</a> 有了 System 1 模型，這看起來就會非常不一樣。假設我們想要速度，所以我們選用 Clef Flash。Clef Flash 其實可以幫你精簡工具清單。也許它只需要這 40 個可用工具中的 10 個，所以你只需要挑選其中 10 個。接著假設你用 Clairic 從輸入中抽取數值，這樣它就能取得 PR 編號，而不用花太久進行推理和思考。然後假設你寫點程式來編排執行這些 API 呼叫，就能直接把那些答案拿回來。接著你再請 Clairic 從日誌中擷取資料。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=931s" target="_blank" rel="noopener noreferrer">15:31</a> 通常你在搭配 LLM 使用時，大概就是把所有日誌全部貼進去，對吧？像是整整 300、600 行的日誌。但 Clairic 其實可以直接掃過並讀取那些內容，告訴你確切的錯誤在這裡，錯誤訊息在這裡，受影響的程式碼行在這裡，基本上你就大幅縮小了上下文的長度。最後你才用 LLM 來真正採取行動、做決策、執行動作並一併抽取數值。同一個 agent 也能搭配 System 1 執行。我們來做一點現場示範。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=961s" target="_blank" rel="noopener noreferrer">16:01</a> 看看效果如何。我們這裡要點一下同時執行這兩邊。這是現場示範，而且我要說 Cloudflare 的 Workers AI 有非常明顯的日夜起伏使用量模式，所以現在正是上班時段，看看結果會怎樣，不過這能給大家一個示意，看看它的表現。而且我們還得面對研討會現場的 Wi-Fi，所以請大家多包涵。好，System 1 模型這邊已經跑完了，而純 LLM 那邊還在跑。所以我覺得就算只是示意，也能看出 System 1 這組模型快了很多。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=995s" target="_blank" rel="noopener noreferrer">16:35</a> 就算只看這張簡單的瀑布圖，也能看出 System 1 這部分花的時間比實際生成（也就是這裡的紫色長條）少得多。而且我想兩邊最後都得出了答案，所以品質沒有受影響，但花的時間少很多。</p>
+<h2 id="sec-13">章節 13：快近 2 倍、便宜 72%、少 94% token（16:46）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1012s" target="_blank" rel="noopener noreferrer">16:52</a> 成本也便宜了非常多。6 次 LLM 呼叫對上 1 次，40,000 個 LLM token 對上 1,800 個。所以你可以看到，就算在開發者工作流程中，也能這樣搭配使用 System 1 與 System 2 模型，讓你更快得到答案。同樣的答案，但只花了原本一小部分的 LLM 時間與成本，對吧？我之前在不是用研討會 Wi-Fi 的情況下跑過這個測試，當時大概是 9.2 秒對上 LLM 的 17.2 秒。速度快了將近 2 倍。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1044s" target="_blank" rel="noopener noreferrer">17:24</a> 成本便宜了 72%。我們把 LLM 呼叫次數從 5 次縮減到 1 次，而且少了約 94% 的 token。</p>
+<h2 id="sec-14">章節 14：大家拿它做什麼（17:31）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1053s" target="_blank" rel="noopener noreferrer">17:33</a> 所以這是一個示意範例，說明可以怎麼讓 System 1 與 System 2 模型協同運作。這並不是要完全取代你對 LLM 的使用，而是能增強它並讓它變得更好，讓你把時間和運算資源騰出來，留給其他更重要的任務。而且因為這些模型有能力做到更多事，你現在也可以處理更高並行的任務。這就是一個示意範例。我也想在螢幕上快速帶過幾個其他應用。大家還用 Clef 和 Clairic 打造了什麼呢？</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1085s" target="_blank" rel="noopener noreferrer">18:05</a> 你可以做很多路由，在那裡做決策。我們也很常看到用於處理詐騙，像是垃圾訊息或網路釣魚。它可以在那上面做出判斷。搭配 Clairic，你可以用它從網頁或客服工單這類內容中抽取資料。</p>
+<h2 id="sec-15">章節 15：繼續向前（18:16）</h2>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1101s" target="_blank" rel="noopener noreferrer">18:21</a> 我很期待看到更多應用。其實我們即將為 Clairic 推出新版發布。我們之前推出了搶先預覽版，但正式版很快就要推出了。所以我認為隨著大家越來越多地嘗試使用，這些使用情境也會持續成長。但核心概念是，這個世界上有這麼多事，我們不該只受限於 LLM。現在這些新典範已經被提出來了，我認為我們都應該善加利用，試著用它來開發。所以我們回顧了過去，也展望了未來，但我認為這裡最重要的是我們要繼續向前邁進，對吧？不管你喜不喜歡，我們在這個產業裡都必須反應非常快速。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1132s" target="_blank" rel="noopener noreferrer">18:52</a> 事情說變就變。你知道，如果我們 Cloudflare 當初坦承自己的假設錯了，我們就得真正轉向並開始提供這些大型 LLM 服務，才能把握我們想成為 agent cloud 的目標，這也符合我們的發展脈絡。當東風吹起、我們需要決策模型，因為它與我們的基礎設施佈局完美契合時，我們也必須轉向並成為一間 neolab。所以坐在這裡回顧是一回事，更重要的是我們坦然面對現況並持續前進。</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1169s" target="_blank" rel="noopener noreferrer">19:29</a> 所以最後我想留給大家一句引述，</p>
+<p><a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo&amp;t=1175s" target="_blank" rel="noopener noreferrer">19:35</a> 這是來自托爾斯泰的一個故事。記住，只有一個時刻是重要的：現在。它是最重要的時刻，因為這是我們唯一擁有力量的時刻。最後我把這句話以及一個問題留給大家：你今天打算打造什麼？</p>
+</article></main>
+<footer>
+<p>本頁為非官方繁體中文翻譯，由 AI 模型翻譯與審校，未經人工校稿，英文來源為機器字幕。原演講版權屬 AI Engineer 與講者，僅供閱讀與研究；若有出入，以原片為準。</p>
+</footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button><img src="" alt=""></div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'), big=box.querySelector('img'), btn=box.querySelector('button'), last=null;
+  function open(img){last=img;big.src=img.currentSrc||img.src;big.alt=img.alt;box.classList.add('is-open');btn.focus();}
+  function close(){box.classList.remove('is-open');big.removeAttribute('src');if(last){last.focus();}}
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){open(img);});
+    img.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img);}});
+  });
+  box.addEventListener('click',function(e){if(e.target===box||e.target===btn){close();}});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('is-open'))return;
+    if(e.key==='Escape'){close();}
+    if(e.key==='Tab'){e.preventDefault();btn.focus();}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f7b6c%27/%3E%3Cpath d=%27M12 46 26 30l8 8 18-22%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>Why Cloudflare Became a Neolab（中英雙語字幕）</title>
+<meta name="description" content="〈Why Cloudflare Became a Neolab — Michelle Chen, Cloudflare〉繁中與英文雙語字幕播放器：影片嵌入自 YouTube，字幕由 AI 模型翻譯，非官方。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="Why Cloudflare Became a Neolab（中英雙語字幕）">
+<meta property="og:description" content="〈Why Cloudflare Became a Neolab — Michelle Chen, Cloudflare〉繁中與英文雙語字幕播放器：影片嵌入自 YouTube，字幕由 AI 模型翻譯，非官方。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why Cloudflare Became a Neolab（中英雙語字幕）">
+<meta name="twitter:description" content="〈Why Cloudflare Became a Neolab — Michelle Chen, Cloudflare〉繁中與英文雙語字幕播放器：影片嵌入自 YouTube，字幕由 AI 模型翻譯，非官方。">
+<meta property="og:url" content="https://lushinshang.github.io/cloudflare-neolab/player.html">
+<style>
+:root{
+  --bg:#f9f7f4; --surface:#fffdf9; --ink:#1a1a1a; --muted:#5f5b54; --line:#e4dfd6;
+  --accent:#0f7b6c; --accent-ink:#0b5c51; --note:#f0ebe1; --code:#ece6d8; --link:#1f5f99;
+  --card:#fff6e8; --card-line:#e8c99a; --shadow:0 6px 24px rgba(40,30,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --surface:#26241f; --ink:#ece8de; --muted:#aaa497; --line:#3a3730;
+    --accent:#4fc1ad; --accent-ink:#7fd6c6; --note:#2f2c25; --code:#33302a; --link:#8fbde8;
+    --card:#2d2820; --card-line:#5b4a30; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:300}
+.skip:focus{left:8px;top:8px}
+a{color:var(--link);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:1040px;margin:0 auto;padding:0 20px 64px}
+header.hero{padding:32px 0 14px;text-align:center}
+.eyebrow{margin:0 0 6px;color:var(--accent-ink);font-weight:700;font-size:14px}
+h1{margin:0 auto 8px;max-width:860px;font-size:clamp(1.3rem,1rem + 1.6vw,1.9rem);line-height:1.35;text-wrap:balance}
+.lede{margin:0 auto 8px;max-width:760px;color:var(--muted);font-size:15px;line-height:1.6}
+nav.links{font-size:14px;color:var(--muted)}
+nav.links a{display:inline-block;padding:4px 6px;min-height:32px}
+.player-container{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.player-container iframe,.player-container #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fs-exit-btn{display:none;position:absolute;top:14px;right:14px;z-index:2147483647;background:rgba(0,0,0,.75);color:#fff;
+  border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 16px;font-size:.88rem;font-weight:600;cursor:pointer;min-height:40px}
+.overlay-sub{display:none;position:absolute;bottom:clamp(30px,4.6vw,60px);left:50%;transform:translateX(-50%);width:min(80%,1040px);
+  text-align:center;pointer-events:none;z-index:2147483646}
+.overlay-sub-box{display:inline-block;background:rgba(0,0,0,.5);border:0;border-radius:8px;padding:2px 12px;max-width:100%}
+.ov-zh{font-size:clamp(.95rem,1.9vw,1.35rem);font-weight:600;line-height:1.35;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.ov-en{font-size:clamp(.75rem,1.25vw,.95rem);color:#ececec;margin-top:1px;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.player-container:fullscreen{width:100vw;height:100vh;border-radius:0;aspect-ratio:auto}
+.player-container:-webkit-full-screen{width:100vw;height:100vh;border-radius:0;aspect-ratio:auto}
+.player-container:fullscreen .overlay-sub,.player-container:-webkit-full-screen .overlay-sub,
+.player-container:fullscreen .fs-exit-btn,.player-container:-webkit-full-screen .fs-exit-btn{display:block}
+.player-container.is-web-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:100%!important;z-index:9999999!important;border-radius:0!important;aspect-ratio:auto!important}
+.player-container.is-web-fs .overlay-sub,.player-container.is-web-fs .fs-exit-btn{display:block!important}
+.yt-fallback{margin:12px 0 0;padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid var(--card-line);font-size:15px}
+.sub{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:4.4em;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.zh{font-size:clamp(1rem,.95rem + .55vw,1.22rem);font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.en{font-size:clamp(.82rem,.78rem + .3vw,.98rem);color:var(--muted);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.bar label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);max-width:100%}
+button,select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;
+  font:inherit;font-size:15px;cursor:pointer;min-height:40px;max-width:100%}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);background:var(--note)}
+label:has(#chap){display:flex;align-items:center;gap:.5em;max-width:100%}
+#chap{flex:1 1 auto;min-width:0;max-width:min(420px,100%)}
+#list{list-style:none;margin:12px 0 0;padding:0;max-height:50vh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+#list li{border-bottom:1px solid var(--line)}
+#list li:last-child{border-bottom:0}
+#list button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:10px 14px;font-size:15px;line-height:1.55;min-height:0}
+#list button:hover{background:var(--note)}
+#list li.on button{background:var(--card);box-shadow:inset 4px 0 0 var(--accent);font-weight:600}
+#list .ts{color:var(--muted);margin-right:10px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
+#list .le{display:block;color:var(--muted);font-size:14px;font-weight:400}
+section.note{margin-top:28px;padding:6px 20px 10px;background:var(--note);border-left:4px solid var(--accent);border-radius:8px;font-size:15px}
+section.note h2{font-size:1.1rem;margin:12px 0 6px}
+section.note h3{font-size:1rem;margin:14px 0 4px}
+section.note p{margin:0 0 .7em}
+@media (max-width:640px){
+  body{font-size:16px}
+  .page{padding:0 16px 48px}
+  header.hero{padding-top:20px}
+  .player-container{border-radius:8px}
+  .sub{padding:7px 10px;min-height:3.9em}
+  .overlay-sub{width:94%}
+  .ov-zh{font-size:clamp(.9rem,3.8vw,1.1rem)}
+  .ov-en{font-size:clamp(.72rem,3vw,.88rem)}
+  section.note{padding:4px 14px 8px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到播放器</a>
+<div class="page">
+<header class="hero">
+<p class="eyebrow">雙語字幕播放器</p>
+<h1>Why Cloudflare Became a Neolab（中英雙語字幕）</h1>
+<p class="lede">AI Engineer Code Summit：Michelle Chen（Cloudflare），2026-11-27 上傳</p>
+<nav class="links" aria-label="相關頁面"><a href="index.html">深度導讀</a>　<a href="translation-zh.html">全文譯本</a>　<a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo" target="_blank" rel="noopener noreferrer">YouTube 原影片</a></nav>
+</header>
+<main id="main">
+<div class="player-container" id="player-box">
+<div id="yt"></div>
+<button type="button" class="fs-exit-btn" id="fs-close" aria-label="結束全螢幕">✕ 結束全螢幕</button>
+<div class="overlay-sub" aria-hidden="true"><div class="overlay-sub-box" id="ov-box" style="display:none"><div class="ov-zh" id="ov-zh"></div><div class="ov-en" id="ov-en" lang="en"></div></div></div>
+</div>
+<p class="yt-fallback" id="yt-fallback" role="alert" hidden>影片無法在本頁播放<span id="yt-err"></span>，請至 <a id="yt-link" href="https://www.youtube.com/watch?v=cYcYfM9Mvwo" target="_blank" rel="noopener noreferrer">YouTube 原影片</a> 觀看。</p>
+<noscript><p class="yt-fallback">本頁需要 JavaScript 才能播放與同步字幕，請至 <a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo">YouTube 原影片</a> 觀看。</p></noscript>
+<div class="sub" aria-live="off">
+<div class="zh" id="zh">按下播放後，字幕會在這裡同步顯示</div>
+<div class="en" id="en" lang="en">Subtitles appear here once the video plays.</div>
+</div>
+<div class="bar" role="toolbar" aria-label="字幕控制">
+<button type="button" id="tz" aria-pressed="true">中文</button>
+<button type="button" id="te" aria-pressed="true" lang="en">English</button>
+<button type="button" id="fs" aria-pressed="false">全螢幕字幕</button>
+<button type="button" id="tl" aria-pressed="false" aria-controls="list">字幕清單</button>
+<label>速度 <select id="sp" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+<label>章節 <select id="chap" aria-label="跳到章節"><option value="0">00:00　為什麼 Cloudflare 成了 neolab</option><option value="102">01:42　從 CDN 到邊緣基礎架構</option><option value="147">02:27　Workers 與運算基本元件</option><option value="192">03:12　支撐全端應用的儲存</option><option value="237">03:57　Workers AI 押注小模型</option><option value="282">04:42　結果模型反而變大</option><option value="372">06:12　提供兆級參數模型</option><option value="462">07:42　萬事俱備，只欠東風</option><option value="507">08:27　System 1 模型登場</option><option value="597">09:57　48 小時訓練出 Clef</option><option value="687">11:27　抽取模型 Clairic</option><option value="826">13:46　示範：排查失敗的 CI</option><option value="1006">16:46　快近 2 倍、便宜 72%、少 94% token</option><option value="1051">17:31　大家拿它做什麼</option><option value="1096">18:16　繼續向前</option></select></label>
+</div>
+<ol id="list" aria-label="字幕清單（點一句跳到該處）" hidden></ol>
+<section class="note" aria-labelledby="notice-h">
+<h2 id="notice-h">說明與版權聲明</h2>
+<p>本網頁僅供個人技術學習、研究與語言交流之用。影片直接嵌入自 YouTube 官方來源，完整版權歸原頻道 <strong>AI Engineer</strong>所有。</p>
+<p>本站僅就原影片內容整理並製作繁體中文翻譯字幕，與影片進行時間軸同步疊加呈現，以利中文社群交流學習。字幕由 AI 模型翻譯與審校，未經人工校稿，也未對照原音逐句核對，可能有誤聽或誤譯；內容以原影片為準。</p>
+<p>如翻譯有未臻完善之處，誠摯歡迎指教；若您喜歡這部影片，誠摯推薦前往 <a href="https://www.youtube.com/watch?v=cYcYfM9Mvwo" target="_blank" rel="noopener noreferrer">YouTube 原始影片</a> 按讚、留言並訂閱原作者頻道，支持原創作者。影片若無法在本頁播放，請直接至 YouTube 原影片觀看。</p>
+<p>權利人如要求下架，將立即移除本頁。</p>
+<p>相關頁面：<a href="index.html">深度導讀</a>、<a href="translation-zh.html">全文譯本</a>。</p>
+<h3>AI 製作聲明</h3>
+<p>本頁字幕由 AI 模型處理：翻譯 agy Gemini 4 Hydrogen (Medium)、逐句修詞與專名校正 Claude Sonnet 5.5（依官方 talk 頁投影片核對專名）；未經人工逐句校稿，英文為機器字幕，仍可能有誤。字幕把模型名 Clairic 聽成 Cleric，中文一律依投影片寫 Clairic。</p>
+</section>
+</main>
+</div>
+<script type="application/json" id="cue-data">{"video_id":"cYcYfM9Mvwo","bilingual":true,"chapters":[[0,"00:00　為什麼 Cloudflare 成了 neolab"],[102,"01:42　從 CDN 到邊緣基礎架構"],[147,"02:27　Workers 與運算基本元件"],[192,"03:12　支撐全端應用的儲存"],[237,"03:57　Workers AI 押注小模型"],[282,"04:42　結果模型反而變大"],[372,"06:12　提供兆級參數模型"],[462,"07:42　萬事俱備，只欠東風"],[507,"08:27　System 1 模型登場"],[597,"09:57　48 小時訓練出 Clef"],[687,"11:27　抽取模型 Clairic"],[826,"13:46　示範：排查失敗的 CI"],[1006,"16:46　快近 2 倍、便宜 72%、少 94% token"],[1051,"17:31　大家拿它做什麼"],[1096,"18:16　繼續向前"]],"cues":[[14.189,14.199,"大家好，我的名字是 Michelle Chen。","Hi everyone. My name is Michelle Chen."],[14.199,20.507,"今天很高興能來到 AI Engineer Code Summit，跟大家多聊聊為什麼 Cloudflare 會成為一間 neolab。","I'm so excited to be here today at AI Engineer Code Summit, chatting a little bit more about why Cloudflare became a Neolab."],[20.507,22.993,"在 Cloudflare，我擔任群組產品經理（group PM）。","So at Cloudflare, I am the group PM here."],[22.993,28.534,"我在產品團隊負責 Workers AI、AI Search 和 AI Gateway 等產品。","I run on the product team working on products like Workers AI, AI Search, AI Gateway as well."],[28.534,32.089,"今天我們要一起回顧 Cloudflare 一路走來的歷程。","And so today we're going to go through this little journey of how Cloudflare came to be."],[32.099,35.112,"大家可能聽說過，我們最近訓練並推出了幾個模型。","You might have heard that we launched and trained some models recently."],[35.112,39.139,"我會多跟大家說明背後的原因，以及你們可以用這些模型做些什麼。","I'm going to tell you a little bit more about why and what you can be doing with it."],[39.139,42.289,"接下來我們會進行一段帶點哲學意味的旅程。","And so we're going to go through a little bit of a philosophical journey."],[42.299,51.69,"我在準備這場演講時本來想引用這句話，結果 Anthropic 上週末發了一篇部落格文章也用了這句話，但我還是要用。","Uh when I was preparing for this talk, I wanted to use this quote and then Anthropic like launched a blog post last weekend and used my quote, but I'm still going to use it anyways."],[51.7,56.789,"這句話是這樣說的","Um so the quote goes"],[58.89,63.415,"等一下。這句話出自齊克果，他說：「人生只能向後理解，卻必須向前活。」","in 1 second. The quote is from Kierkegaard and it says life can only be understood backwards, but it must be lived forwards."],[63.415,71.495,"我覺得這句話對我們來說非常貼切，因為 Cloudflare 是一間成立 16 年的公司，這些年來我們做了很多事，","And I think this is really really apt quote here for us because at Cloudflare, we're a 16-year-old company and we've done so many things over the years,"],[71.495,76.29,"但不知怎麼地我們把一些關鍵拼圖都拼對了，最後就變成不得不成為一間 neolab。","but somehow we got all some of the pieces right and we ended up having to become a Neolab."],[76.3,77.446,"所以我們要稍微回顧一下這段歷程。","So we're going to go through a little bit journey."],[77.446,88.89,"我們首先要做的就是向後看，聊聊為什麼 Cloudflare 不得不成為一間 neolab。","The first thing we're going to do is look backwards and talk through why Cloudflare had to became a Neolab."],[94.79,97.589,"太好了。我們要往回看，聊聊為什麼 Cloudflare 會成為一間 neolab。","Perfect. We're going to go backwards and talk through why Cloudflare became a Neolab."],[97.599,101.589,"Cloudflare 是一間有 16 年歷史的 CDN 公司。","So Cloudflare is a 16-year-old CDN company."],[101.599,109.089,"我們今年 9 月才剛在 Birthday Week 慶祝了 16 歲生日。","We just celebrated our 16th birthday uh at birthday week this year uh in September."],[109.099,111.16,"我們一開始就是從 CDN 起家的。","And we first started as a CDN."],[111.16,116.545,"身為一間 CDN 公司，你要做的就是盡可能快速地把內容提供給使用者。","So as a CDN company, what you have to do is you have to serve content as quick to your users as possible."],[116.545,124.778,"你位在使用者的請求與源站之間，在中間提供協助，可以做快取、保護、安全防護之類的事。","You sit between the user's request and the origin and you help uh in the middle and you can do things like cache and protect, do security and things like that."],[124.778,127.082,"這大概就是 Cloudflare 起步的方式。","So that's kind of how Cloudflare started."],[127.092,132.882,"但為了成為 CDN，Cloudflare 的基礎架構必須具備高度適應性。","But Cloudflare's infrastructure had to be adaptable in order to become the CDN."],[132.892,137.559,"所以我們在 16 年前，也就是 2010 年，以自建的基礎架構上線。","And so what we did was 16 years ago in 2010 we launched with our own infrastructure."],[137.559,139.419,"我們的高速 CDN 必須無所不在。","Our fast CDN had to be everywhere."],[139.419,145.252,"這和傳統的超大規模雲端業者非常不同，他們把運算集中在 us-east-1 或 us-west-1。","And this looks really different than a traditional hyper scaler where compute is centralized in US East 1 or US West 1."],[145.252,148.803,"Cloudflare 的基礎架構是完全不同的典範。","Cloudflare's infrastructure is a completely different paradigm."],[148.803,153.135,"我們在世界各地都有資料中心，盡可能貼近使用者。","We have data centers all around the world as close to the user as possible."],[153.135,155.619,"這對於成為 CDN 來說非常重要。","And this is really important in becoming a CDN."],[155.619,159.599,"但現在我們基本上讓這些電腦盡可能貼近使用者在運作。","But now we have these computers basically running as close to the user as possible."],[159.599,165.682,"於是我們心想，我們還能用這些電腦做些什麼，是大家會想拿來開發應用的？","So we thought to ourselves, what else can we be doing with these computers that people would want to build with?"],[165.692,167.189,"於是就有了運算服務。","And so came compute."],[167.189,169.761,"我們也開始推出這些運算基本元件。","We started launching these compute primitives as well."],[169.761,175.892,"因此在 2017 年，我們推出了名為 Workers 的產品，基本上就像你可以執行的無伺服器函式。","And so in 2017 we launched a product called Workers, which is basically like serverless functions that you can run."],[175.892,183.382,"這與當時的虛擬機形成對比，當時你必須租用整台機器，不管有沒有在用都得付整台機器的錢。","It contrasted VMs at that time where you had to rent a whole machine and pay for the whole machine either you're using it or not using it."],[183.392,187.182,"而使用 Workers，你只要執行一段程式碼，然後 Worker 就會結束。","And so with Workers you just execute some code and then the worker goes away."],[187.192,188.334,"你不需要為此付費。","You don't have to pay for it."],[188.334,190.932,"而且啟動只需幾毫秒，而不是幾秒鐘。","It takes milliseconds to start up, not seconds as well."],[190.932,195.035,"接著我們又推出了其他運算基本元件，像是比較有狀態的 Durable Objects。","And then we followed with other compute primitives like durable objects, which are more stateful."],[195.035,200.245,"然後在 2025 年，我們也推出了 Containers，因為有些工作負載確實需要像虛擬機這樣的環境。","And then in 2025 we launched containers as well because there are some workloads that do need something like a VM."],[200.245,203.582,"而我們希望所有這些工作負載都能在 Cloudflare 上運行。","And we want all of those workloads to be able to run on Cloudflare."],[203.592,208.337,"到了這裡，從 2017 年開發者平台起步，我們已經有了這些運算基本元件。","So now, you know, 2017 start of our developer platform, we have these compute primitives."],[208.337,209.479,"大家開始使用它。","People started using it."],[209.479,214.2,"大家開始建置更多像是靜態網站之類的東西。","People started building more like static websites and things like that."],[214.2,218.482,"於是我們心想，要怎麼提升這個平台並帶到下一個層次？","So we thought to ourselves, how do we elevate this and take it to the next level?"],[218.492,220.859,"因此我們也引進了儲存服務。","So we introduced storage as well."],[220.859,224.267,"所以 Cloudflare 的開發者平台上有了這些儲存基本元件。","And so we have these storage primitives on Cloudflare's developer platform."],[224.267,228.871,"我們有 KV、有 R2 物件儲存，也有像 D1 這樣的資料庫。","We have KV, we have R2 dot object storage, we have databases like D1 as well."],[228.871,234.561,"這裡的想法是，大家應該能夠完全在 Cloudflare 上建置全端應用程式。","And the idea here is that people should be able to build full stack applications all on Cloudflare."],[234.561,244.684,"有狀態的應用程式，讓大家可以在 Cloudflare 的開發者平台上開始建置完整的應用程式、Web App 和各種平台。","Stateful applications where people can go on and start building um full applications and web apps and platforms Cloudflare's developer platform."],[244.694,249.787,"所以我們有了這套基礎架構，加上了運算基本元件，又加上了儲存基本元件。","So we have this infrastructure, we added compute primitives to it, we added storage primitives to it."],[249.787,250.872,"然後來到了 2023 年。","And then came 2023."],[250.872,259.684,"如果大家還記得 2023 年發生了什麼事，ChatGPT 稍微爆紅了一下，並且改變了我們對 AI 的看法，對吧？","And if you guys remember what happened in 2023, ChatGPT kind of blew up a little bit, and it changed how we think about AI, right?"],[259.694,269.502,"我記得那時正值 Birthday Week，在 Birthday Week 前三個星期，我們很多人坐在同一個房間裡討論：現在 ChatGPT 正在崛起，我們該怎麼辦？","And I remember it being birthday week, and uh three weeks before birthday week, a lot of us sat together in a room and we were like, what should we do now that ChatGPT is on the rise?"],[269.502,276.884,"Cloudflare 要怎麼運用我們的基礎架構和基本元件來參與這場 AI 賽局？","What can Cloudflare play in here with our infrastructure and our primitives in order to be in this AI game?"],[276.894,282.108,"所以在 2023 年，我們推出了名為 Workers AI 的產品，把 GPU 加進我們的網路中。","So in 2023, we launched a product called Workers AI, where we added GPUs to our network."],[282.108,287.227,"同樣地，這也是高度分散式的，讓 GPU 盡可能貼近使用者運作。","And so again, this is really distributed, where GPUs are running as close to the user as possible."],[287.227,293.319,"它不像位於 us-east-1 的超大規模雲端業者那樣集中，而是盡可能貼近邊緣運作。","It's not centralized like a US East one hyper scaler, for example, but it's running as close to the edge as possible."],[293.319,296.684,"當初我們啟動 Workers AI 時有一個假設。","And we had a hypothesis when we started Workers AI."],[296.694,304.084,"我們的假設是模型會變得越來越小，因此網路延遲會變得越來越重要。","Our hypothesis was that models were going to get smaller, so that network latency was going to become more and more important."],[304.094,309.13,"我們一開始推出的是能放進世界各地超分散式小型硬體裡的小模型，","We launched with small models that could fit on our small hardware around the world that were super distributed,"],[309.13,318.584,"我們原以為模型會變得更好、更快、更聰明，而網路延遲會在這裡產生更大的影響。","and we thought that people would have models get better and faster and smarter, and that network latency was going to play a much more bigger impact here."],[318.594,322.702,"結果實際上發生了相反的事，模型變得越來越大。","Well, uh actually opposite happened, and models got larger and larger."],[322.702,331.246,"我們從當時算前沿規模的大約 70 億參數，一路變成現在動輒推出 3 兆參數的模型。","So we went from something like 7 billion parameters, which was frontier scale at the time, to being the 3 trillion parameter models that were getting launched."],[331.246,337.643,"我覺得現在回頭看其實沒那麼令人驚訝，因為在通往 AGI 的路上，","And I think this is not so shocking when you look back in time, because you know, as we're on the way to AGI,"],[337.643,344.329,"如果遵循規模定律，當你用更多資料訓練、模型變得更大時，它們的泛化能力就會更好。","um uh if you're following scaling law, as you train on more data, as the models get larger, they're more generalizable."],[344.329,352.484,"所以在通往 AGI 的道路上，我們不斷推進研究前沿，以獲得越來越大、越來越聰明的模型，這很合理。","And so on the path to AGI, it makes sense that we're pushing the frontier of research here in order to get larger and larger and smarter models."],[352.494,355.01,"但這就跟我們的假設背道而馳了，對吧？","So this goes against our hypothesis, right?"],[355.01,356.442,"也就是模型會變小這個假設。","That the models were going to get smaller."],[356.442,361.084,"模型最後反而變得更大，網路延遲也變得越來越不重要。","The models actually ended up being larger, and the network latency mattered less and less."],[361.094,363.884,"那我們怎麼辦呢？","So what did we do?"],[363.894,366.822,"我們最後決定轉向。","We ended up pivoting."],[366.822,370.285,"所以 Cloudflare 也變得非常擅長提供這些大型模型的推論服務。","So Cloudflare got really good at serving these giant models as well."],[370.295,378.997,"因此在 2026 年 3 月，我們推出了 Kimi，接著又推出了 GLM 和 DeepSeek，把這些兆級參數的大型模型託管在我們的基礎架構上。","So in March 2026, we launched Kimi, and then we followed up with GLM and DeepSeek and these large trillion parameter models uh hosted on our infrastructure."],[378.997,380.279,"而且這是無伺服器的。","And so this is serverless."],[380.279,382.494,"大家只要呼叫 API，就能取得回傳的 token。","People hit an API call and get a token back."],[382.494,386.52,"其實我們花了好一陣子才決定這麼做，對吧？","It actually took us a while in order to decide to do this, right?"],[386.52,395.572,"2026 年 3 月才開始提供這類模型其實算很晚了，但我們當時是想有意識地判斷，由我們來提供這些模型到底合不合理？","We March 2026 is actually pretty late in the game to to serving this model, but we were trying to make a conscious decision here on does this actually make sense for us to be serving it?"],[395.572,402.285,"這其實不太符合我們的基礎架構故事，但卻非常契合開發者平台。","It didn't really fit with our infrastructure story, but it fit really well with the developer platform."],[405.185,405.919,"所以到了 2026 年，我們已經把所有這些基本元件都準備就緒。","So in 2026, we had all these primitives uh in place."],[405.919,410.026,"我們有 Cloudflare 獨有的基礎架構，在貼近使用者的地方運作。","We had the infrastructure, which is unique to Cloudflare, running close to users."],[410.026,413.224,"我們有運算基本元件，讓大家可以在上面建置 agent。","We had compute primitives where people were building agents on top of."],[413.224,415.234,"也就是 Workers 和 Durable Objects，對吧？","So workers and durable objects, right?"],[415.234,421.126,"當你的 agent 需要完成任務時，它就啟動執行任務，不需要的時候就休眠。","As your agent needs to complete a task, it goes on and it spins and does a task and then sleeps when it doesn't."],[421.126,425.789,"我們有儲存基本元件，讓你的 agent 真的能與資料和儲存空間互動。","We had storage primitives, so your agents can actually interact with data and storage."],[425.789,429.25,"然後我們還有模型，這些驅動 agent 的大型模型。","And then we had models, these large models that were powering agents."],[429.25,433.285,"這一切都剛好拼進了 Cloudflare agent cloud 的故事裡。","And so all of this fit into the Cloudflare agent cloud story."],[433.295,436.459,"於是我們開始講述這個定位：我們想成為 agent cloud。","And so we started telling this narrative that we want to be the agent cloud."],[436.459,444.385,"我們希望 agent 部署在我們這裡、由我們平台上的模型驅動、使用我們的運算和資料基本元件，全部建構在我們的基礎架構和網路之上。","We want agents to be deployed on us, powered by models on us, using our compute and data primitives, all built on our infrastructure and our network."],[444.395,446.645,"但這從來都感覺不太對。","But it never felt quite right."],[446.645,456.485,"我們一直覺得少了一塊拼圖，因為這種基礎架構模式並不完全符合 Workers AI 當初的設計初衷。","We felt like we were always missing a piece here because the infrastructure pattern didn't necessarily fit in with what Workers AI was designed for."],[456.495,465.785,"所以我現在要跟大家分享我的第二句哲學名言，考慮到我是個華人女性又在 AI 領域，這樣講有點風險，但我還是要分享這句中文俗語。","And so I'm just going to sit here and give you my second philosophical quote, which is a risk considering that I'm a girl in Chinese and AI, but I'm going to give you this Chinese quote anyways."],[465.795,471.685,"[笑聲] 它基本上是這樣說的","Um [laughter] and uh it basically says"],[473.685,473.695,"意思是萬事俱備，","which means everything is ready here."],[473.695,476.385,"只欠東風。","All that's missing is the east wind."],[476.395,484.885,"這句話有趣的地方在於，你無法真正預測風會從哪裡來、會怎麼吹，但當它發生時你必須反應非常迅速。","And one of the things about this is like you can't really predict where the wind is going to come from or how it's going to come, but you need to be very reactive when it happens."],[484.895,488.287,"於是就在 2026 年 9 月，東風來了。","And so in September 2026, the east wind came."],[488.297,493.094,"TypeSafe 推出了一個名為 Jev 的模型，並引入了 System 1 模型的概念。","TypeSafe launched a model called Jev, and introduced this idea of system one models."],[493.094,501.555,"這和我們一般熟知的 LLM 形成對比，LLM 是自迴歸的，產生 token 需要很長時間，運算量呈平方級成長等等。","And it contrasted what we typically knew with LLMs, which were autoregressive and taking a long time to generate tokens, it scales quadratically, etc."],[501.555,513.087,"System 1 模型則是完全不同的典範，它實際上只需要對輸入做一次前向傳遞，就能產生一個你可以用來做決策的輸出。","A system one model is a completely different paradigm where it actually just takes one forward pass through the inputs and generates an output that you can use to make decisions with it."],[513.097,515.903,"我真的覺得這一切都是天時地利。","And so I really think that this came down to perfect timing."],[515.903,520.648,"我覺得大家開始對 LLM 有點受夠了，因為它們實在太昂貴。","I think people were starting to get fed up a little bit with LLMs because they are so costly."],[520.648,522.069,"會消耗太多 token。","It costs so many tokens."],[522.069,523.494,"超級耗時。","It's super time consuming."],[523.494,529.815,"我不知道你們怎樣，但當我讀推理過程紀錄時，看到 LLM 沒把事情做對，有時血壓真的會飆高。","And I don't know about you, but when I read a reasoning trace, sometimes my blood pressure rises when the LLM doesn't get the right the things right."],[529.815,533.655,"所以我覺得我們以前把所有事情都丟給 LLM，也開始對此感到沮喪。","And so I think we were sending everything to LLMs and started getting frustrated with it."],[533.655,540.038,"所以當 System 1 和 Jev 這個典範開始出現時，我們就覺得，這對我們來說太合理、太值得採用了，對吧？","And so when this system one and Jev paradigm started coming on board, we were like, this makes so much sense for us to adopt, right?"],[540.038,542.292,"我們不必把每個請求都送給 LLM。","We don't have to send every request to an LLM."],[542.292,545.887,"我們可以把其中一部分送給 System 1 模型。","We can send some of it to a system one model."],[545.897,551.592,"因此 System 1 模型實際上替大型 LLM 分擔了工作，把任務交給這些小而快的模型。","And so the system one models actually end up taking work off of the giant LLMs and you give it to the small fast models."],[551.592,553.178,"兩者應該協同運作。","And the two are supposed to work in tandem."],[553.178,557.222,"它們應該相輔相成，更快達成最終目標。","They're supposed to complement each other and get to the end goal faster."],[557.222,562.177,"所以你看，我們又回到這些小而快的模型了，對吧？","And so if you look, we are back at these small and fast models, right?"],[562.177,566.687,"這正是 Workers AI 最初的假設。","This was the original Workers AI hypothesis."],[566.697,569.036,"所以 Cloudflare 當初並沒有錯。","And so Cloudflare was not wrong here."],[569.036,570.609,"我們其實只是走得太早。","We actually were just early."],[570.609,574.865,"有了這些小而快的模型，網路延遲又再次變得重要。","With these small and fast models, the network latency became important again."],[574.865,579.15,"我們希望模型回應得快，同時網路延遲也要更低。","We want the model to be responding fast, but also the network latency to be even faster."],[579.15,582.587,"於是我們決定在這裡採取行動。","And so we decided to do something here."],[582.597,585.487,"但 Jev 是閉源的。","But Jev was closed source."],[585.497,590.087,"Cloudflare 無法實際託管 Jev 模型，來發揮我們基礎架構的優勢。","Cloudflare couldn't actually host the Jev models and take advantage of our infrastructure."],[590.097,592.287,"那我們決定怎麼做呢？","So what did we decide to do?"],[592.297,594.302,"我們自己打造了一個 Jev 的版本。","We built our own version of Jev."],[594.302,596.488,"Jev 是在 9 月 15 日推出的。","So Jev launched on September 15th."],[596.488,603.608,"9 月 18 日，也就是僅僅三天後，我們開始進行實驗，並推出了我們的 Jev 版本，也就是第一個實驗。","Um on September 18th, just three days later, we started experimenting and we launched our version of Jev, uh our first experiment of it."],[603.608,609.781,"接著我們花了一個星期反覆斟酌，決定我們是否真的要跨入 neolab 這個領域？","And then it took us a week of deliberation to decide, do we actually want to be going into this neolab territory?"],[609.781,611.42,"這對我們來說是全新的領域。","It's completely new to us."],[611.42,613.488,"我們甚至不知道自己還欠缺哪些知識。","We don't know what we need to know."],[613.498,616.678,"我們要建立「想成為一間 neolab」的預期嗎？","It, you know, are we going to set the expectation that we want to be a Neo Lab?"],[616.678,619.457,"而我們能達到那些預期嗎？","And are we going to live up to those expectations?"],[619.457,620.697,"但我們最後決定放手一搏。","But we decided to do it."],[620.697,624.527,"我記得在某個週五晚上，我們說了句「就衝吧」，然後就真的動手了。","I remember on a Friday evening we were like, let's just go for it, and we did it."],[624.527,629.472,"結果我們利用週末 48 小時訓練完這個模型，並在隔週推出。","And we ended up training the model over 48 hours over the weekend, and then we launched it the following week."],[629.472,633.188,"於是我們做出了一個名為 Clef 的模型。","And so we ended up with a model called Clef."],[633.198,637.57,"Clef 把自主做決策的能力交還給了 agent。","Clef gave power back to the agents to be able to make decisions on their own."],[637.57,640.388,"這樣 agent 就能更自主地行動。","So agents could ask act more autonomously."],[640.398,645.237,"你不需要讓 LLM 花好幾分鐘推理，才決定到底要不要做這個決定。","You didn't need to have a LLM reason through for minutes on if it should make this decision or not."],[645.237,651.784,"當你希望你的 agent 24/7 運作時，你也不需要讓人類在迴路中，還要被人類的睡眠作息打斷。","You also didn't need to put a human in the loop and be interrupted by like a human's sleep schedule when you want your agents to be running 24/7."],[651.784,660.288,"所以你現在可以用程式化的方式編碼、判斷，替你的 agent 做決策並採取行動。","So you can now programmatically encode, decide, make decisions for your agent to take action on."],[662.488,666.036,"因此這些決策模型和 LLM 形成對比，因為它們快得多，也便宜得多。","So these decision models countered LLM models because they were a lot faster, and they were also a lot cheaper as well."],[666.036,673.659,"身為推論服務商，這其實也替 LLM 減輕了很大壓力，因為 LLM 可以保留給真正有意義的工作，","And so it actually, as an inference provider, takes a lot of pressure off the LLMs as well because the LLMs were reserved work for meaningful work,"],[673.659,681.688,"而 Clef 和決策模型則可以用於快速、直覺式的思考與工作，對吧？","whereas the Clef and decision models could be used for fast um intuitive thinking and work, right?"],[683.588,689.755,"接著我們也回頭思考，agent 和開發者還有哪些拿 LLM 來用、卻大材小用的場景？","And so we also went back and thought to ourselves, you know, what else do agents and people use for LLMs for that are overkill?"],[689.755,699.477,"我們已經做出了決策模型，但肯定還有其他不適合交給 LLM 的工作負載，可能是太貴、太耗時，","So we came up with decisions and um there must be other workloads out there that are unsuitable for an LLM, both because they are either too expensive or take too long,"],[699.477,706.788,"也可能單純會答錯，因為 LLM 自迴歸的特性意味著它會產生幻覺。","or maybe that it just would get the answer wrong because the auto regressive nature of an LLM means that it would hallucinate."],[706.798,709.82,"所以三週後我們又推出了另一個名為 Clairic 的模型。","So we also launched a model three weeks later called Cleric."],[709.82,715.452,"我們實際上在三週內推出了四個模型，所以我覺得我們作為一間 neolab 表現得相當不錯。","We actually ended up launching four models in the span of three weeks, so I think we did a pretty good job as a Neo Lab."],[715.452,717.71,"不過 Clairic 是一種全新的模型典範。","Um but Cleric is a new model paradigm."],[717.71,719.023,"它是完全嶄新的。","So it's completely new."],[719.023,728.561,"我們稱它為抽取模型，但它也是一種 System 1 模型，意思是它一樣快、一樣便宜，而且同樣只做一次前向傳遞。","We're calling it an extraction model, but it's a system one model in that in the sense that it is just as fast and just as cheap, but it is also doing like one forward pass through the user."],[728.561,735.189,"而 Clairic 的用意在於，當你與世界互動時，互動的並不是完美的有型別 JSON 物件，對吧？","And the purpose of Cleric is when you're interacting with the world, you're not interacting in perfectly typed JSON objects, right?"],[735.199,742.111,"有時候你收到的是一封電子郵件、一則推文、一則 Slack 訊息，而那些人並不會填寫完美的表單讓你從中抽取輸入值。","Sometimes you're getting an email, a tweet, a slack message, but those people are not filling out perfect forms for you to extract inputs out of."],[742.111,750.116,"所以 Clairic 能做的，就是接收非結構化輸入，並從這些輸入中抽取、計算、估計與預測數值。","So what Cleric does is it can take unstructured input and it can extract, compute, estimate, and forecast values from those inputs."],[750.116,755.991,"然後它會回傳完美的有型別 JSON 物件，這代表 agent 就能夠拿這些資料來做事。","And it gives you back a perfectly typed JSON objects, which means the agents are able to do things with it."],[755.991,763.389,"所以我們算是在這裡讓 agent 具備讀取的能力，同時也能搭配 Clef 採取行動。","So we're kind of giving agents the ability to read here and take action with Clef as well."],[765.289,768.1,"所以回到程式碼裡，你讓 Clairic 從非結構化資料取得有型別的值。","And so in code again, you're giving Cleric, you know, typed values from unstructured data."],[768.1,770.405,"你可以傳入任何種類的非結構化資料給它。","You can pass it in whatever kind of unstructured data."],[770.405,772.025,"它也可以接收圖片輸入。","It can also take image input as well."],[772.025,776.855,"所以你只要叫它讀取這裡文字裡的內容，傳給 Clef，","And so you can just tell it to read basically what's in text here, pass it to Clef,"],[776.855,784.389,"決定要怎麼處理這段文字，然後再傳給 LLM 來決定要怎麼處理這個 agent。","decide what to do with this text, and then pass it to an LLM to decide what to do with the agent."],[786.289,786.636,"因此 Cloudflare 在這裡必須成為一間 neolab。","And so Cloudflare had to become a neolab here."],[786.636,788.052,"這正是我們缺少的那一塊。","This was our missing bit."],[788.052,793.756,"我們有基礎設施、有運算基本元件、有資料基本元件，也有驅動 agent 的大型模型。","We had the infrastructure, we had the compute primitives, we had the data primitives, we had the large models powering the agents."],[793.756,802.791,"但為了善用這一切以及我們賴以建構的基礎設施，我們必須成為一間 neolab，並推出這些與我們基礎設施完美契合的 System 1 模型。","But in order to take advantage of all of that and our infrastructure that we were built on, we had to be a neolab and ship these system one models that fit perfectly with our infrastructure."],[802.791,806.488,"而且我認為更重要的一點是，我們並不局限於此。","And I think one of the more important things is that we're not limited to this."],[806.488,810.552,"成為 neolab 代表我們可以打造出自己缺少的東西，對吧？","Being a neolab means that we can create what we are missing, right?"],[810.552,820.944,"這代表如果我們因為閉源風險或法規風險這類問題而缺少某個 System 1 模型，我們其實可以自己打造與發明。","It means that we're not uh if we're missing a system one model because we're um at risk of things being closed source or regulatory risks or things like that, we can actually create and invent things."],[820.944,827.989,"所以我認為成為 neolab 其實為 Cloudflare 在 AI 世界開啟了許多能做更多事的大門。","So I think being a neolab has actually opened a lot of doors for Cloudflare to do more in the AI world."],[829.389,830.734,"剛才我們回顧了過去，也上了一點歷史課。","So we went through backwards, we went through a little bit of a history lesson."],[830.734,832.227,"我也想帶大家往前看。","I want to go forwards as well."],[832.227,835.662,"我想教大家你們可以用 Clef 和 Clairic 做些什麼。","I want to teach you guys what you guys can be doing with Clef and Cleric."],[835.662,838.856,"而且我很清楚自己現在是在 AI Engineer Code Summit。","And I'm cognizant that I am at AI Engineer Code Summit."],[838.856,848.489,"所以在這滿場都是開發者與工程師的場合，你們要如何善用 Clef、Clairic 與 System 1 模型，來讓自己的工作流程更好用？","So in a in a room full of developers and engineers, how can you guys leverage Clef and Cleric and system one models in order to better use your workflows?"],[848.499,850.411,"所以我們在這裡快速做個示範。","So we'll do a quick demo here."],[850.411,855.921,"想像一下你有一個 agent，正在初步排查一個出錯的 CI 建置，對吧？","Um it is in let's think you have an agent, you're triaging like a CI build that went wrong, right?"],[855.921,859.772,"假設這個 agent 有 40 個工具可以使用。","Um, let's say you have 40 tool tools that are available to this agent."],[859.772,863.327,"你有一個出錯的 PR，然後你有你的 agent。","You have your PR that went wrong, um, and then you have your agent."],[863.327,867.994,"也許它是在 Durable Object 上執行 Pi，所以這整套都建置在 Cloudflare 上。","Maybe it's running Pi Durable on a Durable Object, so all of this is built on Cloudflare."],[867.994,869.891,"這就是這裡的設定。","So this is the setup here."],[869.901,874.526,"通常你會做的是拿一個 LLM，然後 LLM 會進行一次工具呼叫。","Typically what you would do is you would take an LLM and in the LLM would take a tool make a tool call."],[874.526,876.256,"工具呼叫的結果會回到 LLM。","The tool call would go back to the LLM."],[876.256,880.305,"LLM 會再進行另一次工具呼叫，依此類推，直到問題解決。","The LLM would make another tool call, etc etc until the issue is resolved."],[880.305,884.091,"這大概就是與 GLM 5.3 來回互動五次。","So this is like five back and forths with GLM 5.3."],[884.101,888.573,"你每一次都要送出 40 個工具，而且可能還會把上下文撐爆，對吧？","You're sending 40 tools every single time, and maybe you're blowing up the context, right?"],[888.573,892.591,"因為你不斷把同樣這類輸入來回傳送給 LLM。","Because you're sending the same kind of inputs back and forth to the LLM."],[892.601,897.291,"那麼，如果我們用 System 1 模型來增強這個流程呢？","And so what if we augment this with System 1 models?"],[899.691,900.566,"有了 System 1 模型，這看起來就會非常不一樣。","With System 1 models, uh, this could look a lot different."],[900.566,903.426,"假設我們想要速度，所以我們選用 Clef Flash。","And so let's say we where we want speed, so we pick Clef Flash."],[903.426,906.074,"Clef Flash 其實可以幫你精簡工具清單。","Clef Flash can actually help you prune your tool list."],[906.074,910.792,"也許它只需要這 40 個可用工具中的 10 個，所以你只需要挑選其中 10 個。","Maybe it only needs 10 out of the 40 tools that are available, so you only need to pick 10 of those."],[910.792,919.246,"接著假設你用 Clairic 從輸入中抽取數值，這樣它就能取得 PR 編號，而不用花太久進行推理和思考。","Then let say you take Cleric and you use it to extract the values from the input, so it can get the PR number without reasoning and thinking about it too long."],[919.246,927.521,"然後假設你寫點程式來編排執行這些 API 呼叫，就能直接把那些答案拿回來。","Um, and then let's say you just, you know, orchestrate some code here to execute these API calls and, uh, you can actually just, you know, get those answers back."],[927.521,931.16,"接著你再請 Clairic 從日誌中擷取資料。","Then you ask Cleric again, um, to pull the data from the logs."],[931.16,936.041,"通常你在搭配 LLM 使用時，大概就是把所有日誌全部貼進去，對吧？","So normally when you're using with working with an LLM, you probably just paste in all of the logs, right?"],[936.041,938.291,"像是整整 300、600 行的日誌。","Like all 300 600 lines of logs."],[938.301,942.493,"但 Clairic 其實可以直接掃過並讀取那些內容，告訴你確切的錯誤在這裡，","But Cleric can actually just go through and read those and say here is the exact error,"],[942.493,948.064,"錯誤訊息在這裡，受影響的程式碼行在這裡，基本上你就大幅縮小了上下文的長度。","here's the error message, here are the lines of code it's affecting, and you're basically shrinking your context lot."],[948.064,956.636,"最後你才用 LLM 來真正採取行動、做決策、執行動作並一併抽取數值。","And then finally you use an LLM to actually do take action and, um, make decisions and take action and extract values all together."],[956.636,959.191,"同一個 agent 也能搭配 System 1 執行。","This same agent can run with System 1."],[959.201,961.391,"我們來做一點現場示範。","Let's do a little bit of a live demo."],[961.401,961.995,"看看效果如何。","Let's see how it goes."],[961.995,964.119,"我們這裡要點一下同時執行這兩邊。","We're going to have to click run both here."],[964.119,973.772,"這是現場示範，而且我要說 Cloudflare 的 Workers AI 有非常明顯的日夜起伏使用量模式，","And this is a live demo and, uh, I will say that Cloudflare our our Workers AI is, uh, has a very diurnal usage pattern,"],[973.772,980.492,"所以現在正是上班時段，看看結果會怎樣，不過這能給大家一個示意，看看它的表現。","so we're in the middle of the workday, so we'll see how this how this goes, but it'll give you some illustrative example here of how it goes."],[980.502,983.59,"而且我們還得面對研討會現場的 Wi-Fi，所以請大家多包涵。","And we're also dealing with conference Wi-Fi, so so bear with me here."],[983.59,989.656,"好，System 1 模型這邊已經跑完了，而純 LLM 那邊還在跑。","All right. The system one model side finished already, and all LLM one is is going."],[989.656,995.77,"所以我覺得就算只是示意，也能看出 System 1 這組模型快了很多。","So I think even illustratively you can see that the system one set of models is a lot faster."],[995.77,1005.122,"就算只看這張簡單的瀑布圖，也能看出 System 1 這部分花的時間比實際生成（也就是這裡的紫色長條）少得多。","Even by just this simple waterfall chart, you can see that the system one part takes so much less time than the actual generation, which is the purple bars here."],[1005.122,1012.394,"而且我想兩邊最後都得出了答案，所以品質沒有受影響，但花的時間少很多。","And I think they both ended up getting to the answer at the end, so the quality was not affected, but it took a lot less time."],[1012.394,1013.692,"成本也便宜了非常多。","It was a lot cheaper."],[1013.702,1018.184,"6 次 LLM 呼叫對上 1 次，40,000 個 LLM token 對上 1,800 個。","Six LLM calls versus one, 40,000 LLM tokens versus 1,800."],[1018.184,1029.292,"所以你可以看到，就算在開發者工作流程中，也能這樣搭配使用 System 1 與 System 2 模型，讓你更快得到答案。","And so you can see how you can use these kind of system one and system two models even in like developer workflows in order to get you to your answer faster."],[1030.991,1033.788,"同樣的答案，但只花了原本一小部分的 LLM 時間與成本，對吧？","So the same answer, but it took a fraction of the LLM time and cost, right?"],[1033.788,1041.374,"我之前在不是用研討會 Wi-Fi 的情況下跑過這個測試，當時大概是 9.2 秒對上 LLM 的 17.2 秒。","I ran this when we were not doing conference Wi-Fi, but we had about 9.2 seconds and 17.2 seconds on the LLM."],[1041.374,1044.669,"速度快了將近 2 倍。","It was almost two times faster."],[1044.669,1046.716,"成本便宜了 72%。","It was 72% less expensive."],[1046.716,1053.392,"我們把 LLM 呼叫次數從 5 次縮減到 1 次，而且少了約 94% 的 token。","We shrunk our LLM calls from five down to one, and it was about 94% less tokens."],[1053.402,1059.722,"所以這是一個示意範例，說明可以怎麼讓 System 1 與 System 2 模型協同運作。","And so this is an illustrative example of how you could be using the system one and system two models in tandem."],[1059.722,1071.62,"這並不是要完全取代你對 LLM 的使用，而是能增強它並讓它變得更好，讓你把時間和運算資源騰出來，留給其他更重要的任務。","It's not intended to completely replace your LLM usage, but it can augment it and make it better by making allowing you to free up time and compute for your other more important tasks here."],[1071.62,1079.392,"而且因為這些模型有能力做到更多事，你現在也可以處理更高並行的任務。","And you can now do, you know, higher concurrency tasks because these models are able able and capable to do so much more."],[1079.402,1080.861,"這就是一個示意範例。","And so that was one illustrative example."],[1080.861,1083.041,"我也想在螢幕上快速帶過幾個其他應用。","I just wanted to flash on the screen really quickly as well."],[1083.041,1085.672,"大家還用 Clef 和 Clairic 打造了什麼呢？","What else are people building with Clef and Cleric, right?"],[1085.672,1090.013,"你可以做很多路由，在那裡做決策。","There's a lot of um routers that you can build and in making decisions there."],[1090.013,1094.102,"我們也很常看到用於處理詐騙，像是垃圾訊息或網路釣魚。","There's fraud that we've been seeing a lot, like spam or phishing."],[1094.102,1095.352,"它可以在那上面做出判斷。","It can make decisions on there."],[1095.352,1101.092,"搭配 Clairic，你可以用它從網頁或客服工單這類內容中抽取資料。","With Cleric you can use it to extract data from like web pages or support tickets and things like that."],[1101.102,1102.026,"我很期待看到更多應用。","I'm excited to see."],[1102.026,1104.574,"其實我們即將為 Clairic 推出新版發布。","We actually have a new launch coming out for Cleric."],[1104.574,1106.416,"我們之前推出了搶先預覽版，但正式版很快就要推出了。","We released an early preview, but it's coming out."],[1106.416,1111.113,"所以我認為隨著大家越來越多地嘗試使用，這些使用情境也會持續成長。","So I think these use cases will grow as people are trying it out more and more."],[1111.113,1115.7,"但核心概念是，這個世界上有這麼多事，我們不該只受限於 LLM。","But the idea is that there's so much in the world we're not limited to just LLMs."],[1115.7,1122.393,"現在這些新典範已經被提出來了，我認為我們都應該善加利用，試著用它來開發。","Now these new paradigms have been introduced and I think we should all take advantage of that and try building with it."],[1122.403,1128.493,"所以我們回顧了過去，也展望了未來，但我認為這裡最重要的是我們要繼續向前邁進，對吧？","And so we went backwards, we went forwards, but I think the most important thing here is that we go onwards, right?"],[1128.503,1132.615,"不管你喜不喜歡，我們在這個產業裡都必須反應非常快速。","We have to be very reactive in this industry, love it or hate it."],[1132.615,1135.093,"事情說變就變。","Things just change on a whim."],[1135.103,1140.693,"你知道，如果我們 Cloudflare 當初坦承自己的假設錯了，","You know, if we as Cloudflare back in the day said our hypothesis was wrong,"],[1140.703,1150.171,"我們就得真正轉向並開始提供這些大型 LLM 服務，才能把握我們想成為 agent cloud 的目標，這也符合我們的發展脈絡。","we have to go and actually pivot and start serving these giant LLMs in order to take advantage of the fact that we want to be an agent cloud and that it makes sense for our story."],[1150.171,1160.693,"當東風吹起、我們需要決策模型，因為它與我們的基礎設施佈局完美契合時，我們也必須轉向並成為一間 neolab。","When an East Wing wind comes and we need to have decision models because it fit perfectly with our infrastructure story, we had to pivot and be a neolab as well."],[1160.703,1169.593,"所以坐在這裡回顧是一回事，更重要的是我們坦然面對現況並持續前進。","So it's not it's one thing to sit here and look back, but the more important thing is that we took what we had in stride and moved forwards."],[1169.603,1173.293,"所以最後我想留給大家一句引述，","So I'll leave you with one last quote here,"],[1175.893,1175.901,"這是來自托爾斯泰的一個故事。","which is a story from Tolstoy."],[1175.901,1178.305,"記住，只有一個時刻是重要的：現在。","Remember then there's only one time that is important, now."],[1178.305,1182.009,"它是最重要的時刻，因為這是我們唯一擁有力量的時刻。","It is the most important time because it's the only time when we have any power."],[1182.009,1188.803,"最後我把這句話以及一個問題留給大家：你今天打算打造什麼？","And so I'll leave you with this quote and a question of what are you going to build today?"]]}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('cue-data').textContent);
+var VID=D.video_id, CUES=D.cues, CHAPS=D.chapters, BI=D.bilingual;
+function $(id){return document.getElementById(id);}
+var p=null, cur=-2, curChap=-2, listBuilt=false;
+function find(t){
+  var lo=0, hi=CUES.length-1, r=-1;
+  while(lo<=hi){var m=(lo+hi)>>1; if(CUES[m][0]<=t){r=m;lo=m+1;}else{hi=m-1;}}
+  return (r>=0 && t<CUES[r][1]+0.3)?r:-1;
+}
+function fmt(s){s=Math.floor(s);var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+function ytUrl(t){return 'https://www.youtube.com/watch?v='+encodeURIComponent(VID)+(t>0?'&t='+Math.floor(t)+'s':'');}
+function show(i){
+  if(i===cur)return;
+  cur=i;
+  var zh=i<0?'':CUES[i][2], en=(i<0||!BI)?'':CUES[i][3];
+  $('zh').textContent=zh; $('ov-zh').textContent=zh;
+  if(BI){$('en').textContent=en; $('ov-en').textContent=en;}
+  $('ov-box').style.display=(zh||en)?'inline-block':'none';
+  var l=$('list');
+  if(!l.hidden && listBuilt){
+    var old=l.querySelector('li.on'); if(old){old.classList.remove('on');old.firstChild.removeAttribute('aria-current');}
+    var e=l.children[i];
+    if(e){e.classList.add('on');e.firstChild.setAttribute('aria-current','true');
+      var top=e.offsetTop-l.offsetTop; if(top<l.scrollTop||top>l.scrollTop+l.clientHeight-e.offsetHeight){l.scrollTop=top-l.clientHeight/3;}}
+  }
+}
+function syncChap(t){
+  var sel=$('chap'); if(!sel)return;
+  var k=-1; for(var j=0;j<CHAPS.length;j++){if(CHAPS[j][0]<=t)k=j;}
+  if(k<0)k=0;
+  if(k!==curChap && document.activeElement!==sel){curChap=k; sel.selectedIndex=k;}
+}
+function now(){return (p&&p.getCurrentTime)?(p.getCurrentTime()||0):T0;}
+function tick(){if(p&&p.getCurrentTime){var t=p.getCurrentTime()||0; show(find(t)); syncChap(t);}}
+function seek(t){
+  if(p&&p.seekTo){p.seekTo(t,true); if(p.playVideo)p.playVideo();}
+  show(find(t+0.01)); syncChap(t);
+}
+function fallback(code){
+  $('yt-fallback').hidden=false;
+  $('yt-err').textContent=(code!==null&&code!==undefined)?'（錯誤碼 '+code+'）':'';
+  $('yt-link').href=ytUrl(now());
+}
+function parseT(){
+  var m=/[?&]t=([^&#]+)/.exec(location.search); if(!m)return 0;
+  var v=decodeURIComponent(m[1]).trim(), h;
+  if(/^\d+(\.\d+)?s?$/.test(v))return parseFloat(v);
+  if((h=/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/.exec(v)))return h[3]!==undefined?(+h[1])*3600+(+h[2])*60+(+h[3]):(+h[1])*60+(+h[2]);
+  if((h=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(v))&&v)return (+(h[1]||0))*3600+(+(h[2]||0))*60+(+(h[3]||0));
+  return 0;
+}
+var T0=parseT();
+function init(){
+  if(p)return;
+  p=new YT.Player('yt',{videoId:VID,
+    playerVars:{playsinline:1,rel:0,cc_load_policy:0,start:Math.floor(T0)},
+    events:{onError:function(e){fallback(e?e.data:null);}}});
+  setInterval(tick,200);
+}
+window.onYouTubeIframeAPIReady=init;
+if(window.YT&&window.YT.Player){init();}
+else{var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=function(){fallback(null);};document.head.appendChild(s);}
+if(T0>0){show(find(T0));syncChap(T0);}else{syncChap(0);}
+
+function toggle(btn,ids){
+  var hide=!$(ids[0]).hidden;
+  ids.forEach(function(id){$(id).hidden=hide;});
+  btn.setAttribute('aria-pressed',hide?'false':'true');
+}
+if($('tz'))$('tz').addEventListener('click',function(){toggle(this,['zh','ov-zh']);});
+if($('te'))$('te').addEventListener('click',function(){toggle(this,['en','ov-en']);});
+$('sp').addEventListener('change',function(e){if(p&&p.setPlaybackRate)p.setPlaybackRate(+e.target.value);});
+if($('chap'))$('chap').addEventListener('change',function(e){seek(+e.target.value);});
+
+$('tl').addEventListener('click',function(){
+  var l=$('list');
+  l.hidden=!l.hidden;
+  this.setAttribute('aria-pressed',l.hidden?'false':'true');
+  if(!l.hidden&&!listBuilt){
+    var frag=document.createDocumentFragment();
+    CUES.forEach(function(c,i){
+      var li=document.createElement('li'), b=document.createElement('button');
+      b.type='button';
+      var ts=document.createElement('span'); ts.className='ts'; ts.textContent=fmt(c[0]);
+      var z=document.createElement('span'); z.className='lz'; z.textContent=c[2];
+      b.appendChild(ts); b.appendChild(z);
+      if(BI){var e=document.createElement('span'); e.className='le'; e.lang='en'; e.textContent=c[3]; b.appendChild(e);}
+      b.setAttribute('aria-label',fmt(c[0])+' '+c[2]);
+      b.addEventListener('click',function(){seek(c[0]);});
+      li.appendChild(b); frag.appendChild(li);
+    });
+    l.appendChild(frag); listBuilt=true;
+  }
+  var keep=cur; cur=-2; show(keep);
+});
+
+var box=$('player-box'), fsBtn=$('fs');
+var noDivFs=/iPhone|iPod/i.test(navigator.userAgent)||!(box.requestFullscreen||box.webkitRequestFullscreen);
+function isFs(){return box.classList.contains('is-web-fs')||!!(document.fullscreenElement||document.webkitFullscreenElement);}
+function fsUI(on){fsBtn.setAttribute('aria-pressed',on?'true':'false');fsBtn.textContent=on?'結束全螢幕':'全螢幕字幕';}
+function webFs(){box.classList.add('is-web-fs');document.body.style.overflow='hidden';fsUI(true);$('fs-close').focus();}
+function enterFs(){
+  if(noDivFs){webFs();return;}
+  try{var r=box.requestFullscreen?box.requestFullscreen():box.webkitRequestFullscreen(); if(r&&r.catch)r.catch(webFs);}catch(e){webFs();}
+}
+function exitFs(){
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}
+  }
+  if(box.classList.contains('is-web-fs')){box.classList.remove('is-web-fs');document.body.style.overflow='';}
+  fsUI(false);
+}
+fsBtn.addEventListener('click',function(){if(isFs())exitFs();else enterFs();});
+$('fs-close').addEventListener('click',function(e){e.stopPropagation();exitFs();fsBtn.focus();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('is-web-fs'))exitFs();});
+function onNative(){var n=!!(document.fullscreenElement||document.webkitFullscreenElement);if(n||!box.classList.contains('is-web-fs'))fsUI(n);}
+document.addEventListener('fullscreenchange',onNative);
+document.addEventListener('webkitfullscreenchange',onNative);
+})();
+</script>
+</body>
+</html>
